@@ -928,6 +928,8 @@ export class PodApp {
         opfsPodPath: this.archivePath,
         selectEntry: (e) => this.reveal(e),
         editText: (e, newBytes) => this.replaceEntryBytes(e, newBytes),
+        // Sibling entries for the track checks (a .CPX against its situation, a track's ground files).
+        readEntry: (e) => this.getEntryBytes(e),
       });
     } catch (error) {
       this.el.previewContent.innerHTML = "";
@@ -1112,7 +1114,7 @@ export class PodApp {
   }
 
   showAbout() {
-    return alertDialog("About JSPod", "JSPod 2.1.2\n\nA web POD archive editor for Terminal Reality games by Kmaster.\n\nFile formats are read and written by OpenPhotex library.\n\n License: Apache-2.0.");
+    return alertDialog("About JSPod", "JSPod 2.1.3\n\nA web POD archive editor for Terminal Reality games by Kmaster.\n\nFile formats are read and written by OpenPhotex library.\n\n License: Apache-2.0.");
   }
 
   async autoloadFromPageQuery() {

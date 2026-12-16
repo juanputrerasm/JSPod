@@ -41,6 +41,7 @@ File formats are not implemented in either app's UI code. KPod has its own reade
 | TIF (KPod falls back to hex) | Evo palette TIFFs decode | `tiff-preview.js` |
 | OPA (KPod shows hex) | Greyscale opacity view | `opa-preview.js` |
 | CP4 .WTR, .VEG, .WFL (KPod shows hex or text) | Tables and top-down maps of lakes, vegetation and beta 0.53 waterfalls (OpenPhotex `parseWtr`, `parseMtm2Veg`, `parseWfl`) | `cp4-world-preview.js` |
+| CP4 2.0.52.4 .CPX, .TXV, .TRN/.TRS, .GST (KPod shows hex or text) | Race rules with checks and a map, the .TXV as the engine reads it, series rounds and entrants, ghost splits and path; track checks above a situation (OpenPhotex `readCpx`, `parseTxvAsEngine`, `parseSeries`, `parseGhost`) | `cp4-rules-preview.js`, `src/model/cp4-track.js` |
 | Text view | Text view with an editor | `text-preview.js` |
 | Hex dump of the first 4 KB | Paged through the whole entry | `hex-preview.js` |
 | WAV player | `<audio>` with play, pause, seek, time | `wav-preview.js` |
@@ -99,6 +100,10 @@ Have on hand: a classic POD1 with subfolders (an MTM track pack), a large one (H
 - [ ] ACT grid shows index and colour on hover.
 - [ ] Text entries show; unknown binaries show hex, paged with the arrows, and the offset box jumps.
 - [ ] WAV plays with seek and time; a `.MOD` renders and plays.
+- [ ] A `.CPX` shows its rules, checkpoints, walls and map (lane 2 magenta); its checks name the archive's `.SI2`/`.SI3` on that level.
+- [ ] A `.TXV` with a repeated key notes that the last one wins; a `.SIT` on a level with version 6 keys is noted as refused.
+- [ ] A `.TRS`/`.TRN` with `MTM2 Series 1.0` shows rounds (and entrants); a `.GST` shows splits and a path.
+- [ ] A `.SIT`/`.SI2`/`.SI3` shows its track checks above the text.
 - [ ] BIN, SMF, CMD, DFM, KFM open in the 3D viewer with every toggle working; A steps animated BIN frames.
 
 ### Editing *(Firefox/Safari too)*

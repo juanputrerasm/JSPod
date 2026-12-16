@@ -905,3 +905,12 @@ button.btn-danger:hover { background: #a6473a; }
 .import-preview { margin-top: 10px; max-height: 300px; overflow: auto; background: repeating-conic-gradient(#333 0% 25%, #222 0% 50%) 0 0 / 16px 16px; display: inline-block; }
 .import-preview canvas { display: block; image-rendering: pixelated; max-width: 100%; }
 .preview-placeholder p { margin: 12px 0; }
+
+/* ── COMMUNITY PATCH 4 TRACK CHECKS ───────────────────────────────────────── */
+.cp4-notes { list-style: none; margin: 4px 0 8px; padding: 0; font-size: 12px; }
+.cp4-notes li { padding: 2px 0 2px 8px; border-left: 3px solid var(--border); margin: 2px 0; }
+.cp4-notes li.note-refused { border-left-color: #e05a5a; }
+.cp4-notes li.note-warning { border-left-color: var(--warning); }
+.cp4-notes li.note-info    { border-left-color: var(--accent-dim); color: var(--text-dim); }
+.cp4-notes .note-tag { font-family: var(--mono); font-size: 11px; margin-right: 6px; color: var(--text-dim); }
+.cp4-panel { margin-bottom: 8px; }

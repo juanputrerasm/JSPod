@@ -70,8 +70,11 @@ function wtrBytes() {
     b[o + 40] = 5; b[o + 41] = 6; b[o + 42] = 7; b[o + 43] = 8;
     dv.setUint32(o + 44, 42 + i, true);
   });
+  // Each lake's tile count matches its tiles in the map (42 and 43), as 2.0.52.4 requires of a body it keeps.
   const tmap = new Uint8Array(65536);
+  for (let t = 0; t < 42; t++) tmap[100 + t] = 1;
   tmap[3 + 4 * 256] = 2;
+  for (let t = 0; t < 42; t++) tmap[2000 + t] = 2;
   return container("MWTR", [{ id: "BODY", bytes: body }, { id: "TMAP", bytes: tmap }]);
 }
 

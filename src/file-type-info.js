@@ -67,21 +67,23 @@ const FILE_TYPES = {
   WFL:  { description: "Waterfalls (CP4 beta 0.53)", icon: "💧" },
   CPT:  { description: "3D cockpit layout (CP4)",    icon: "📄" },
   SRF:  { description: "Surface mesh materials (CP4)", icon: "📄" },
-  GST:  { description: "Time Attack ghost (CP4, magic 'MTM2GHOST 1')", icon: "📄" },
+  GST:  { description: "Time Attack ghost (CP4 2.0.52.4, 'MTM2GHOST 1')", icon: "👻" },
+  CPX:  { description: "Race rules: drag, Parallel or split checkpoints (CP4 2.0.52.4, 'MCPX')", icon: "🏁" },
+  TRS:  { description: "Tournament season in progress (CP4 2.0.52.4, 'MTM2 Series 1.0')", icon: "🏆" },
   WAT:  { description: "4x4 Evo water material",     icon: "💧" },
   SDW:  { description: "4x4 Evo shadow overlay grid", icon: "📄" },
   RTD:  { description: "4x4 Evo terrain auxiliary grid", icon: "📄" },
-  SI2:  { description: "Situation, CommPatch 3+ engine", icon: "🗺" },
+  SI2:  { description: "Situation, CommPatch 3+ engine (a track of its own, never merged with a .SIT)", icon: "🗺" },
   SIX:  { description: "Situation, disabled",        icon: "🗺" },
   SIY:  { description: "Situation, CommPatch 3+ engine, disabled", icon: "🗺" },
-  SI3:  { description: "Situation, track format version 6 (taller tracks, larger worlds)", icon: "🗺" },
+  SI3:  { description: "Situation, track format version 6 (taller tracks, larger worlds; a track of its own)", icon: "🗺" },
   SIZ:  { description: "Situation, track format version 6, disabled", icon: "🗺" },
-  TXV:  { description: "Track version manifest",     icon: "📋" },
+  TXV:  { description: "Track version record (CP4: last key wins, raceRules, UI bitmaps, version 6 keys)", icon: "📋" },
   LVL:  { description: "Level definition file",                       icon: "🗺" },
   TRK:  { description: "Truck definition file",             icon: "🛻" },
   TRX:  { description: "Truck definition file, disabled",   icon: "🛻" },
   CAR:  { description: "CPR Vehicle definition file",             icon: "🛻" },
-  TRN:  { description: "Terrain/transition data",    icon: "📄" },
+  TRN:  { description: "Tournament definition file", icon: "🏆" },
   TXX:  { description: "Traxx track file",    icon: "📄" },
   DEF:  { description: "Object placement definition",icon: "📄" },
   LVO:  { description: "Level object data",          icon: "📄" },
@@ -190,6 +192,7 @@ export function getFileTypeInfo(filename) {
  */
 export function getRawDescription(filename, byteLength, path = filename) {
   const ext = extensionOf(filename);
+  if (ext === "TRN") return trnDescription(path);
   if (ext === "RAW") {
     const height = heightmapDescription(path, byteLength);
     if (height) return height;
@@ -202,6 +205,15 @@ export function getRawDescription(filename, byteLength, path = filename) {
       ? rawSizeDescription(byteLength).replace("RAW image data", "Opacity plane")
       : getFileTypeInfo(filename).description;
   return ART_EXTENSIONS.has(ext) ? withMapRole(base, filename) : base;
+}
+
+// .TRN is the original game's tournament definition (TOURNEY\) and Community Patch 4 2.0.52.4's
+// series preset in Tournaments\ (first line "MTM2 Series 1.0"), worded as JPod and KPod word them.
+// The folder tells them apart in the list; the preview reads the first line.
+function trnDescription(path) {
+  const p = String(path ?? "").replace(/\//g, "\\").toUpperCase();
+  if (/(^|\\)TOURNAMENTS\\/.test(p)) return "Tournament series preset (CP4)";
+  return FILE_TYPES.TRN.description;
 }
 
 function heightmapDescription(path, byteLength) {

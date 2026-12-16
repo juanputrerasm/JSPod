@@ -28,6 +28,14 @@ export function renderMwtr(container, bytes) {
   const table = dataTable(["Lake", "Height (ft)", "Reflective", "Flags", "Seeds", "Tiles", "Tile bounds (x,z)"], rows);
 
   const parts = [summary, table];
+  // Community Patch 4 2.0.52.4 skips a bad body and keeps the rest of the file (OpenPhotex lists them).
+  if (wtr.skipped?.length) {
+    const why = { id: "an id of 0 or a repeated id", seeds: "a seed count outside 1 to 8", tileCount: "a tile count that differs from its tiles in the map" };
+    parts.push(heading("Bodies the game skips"), notesList(wtr.skipped.map((s) => ({
+      level: "warning",
+      text: `${s.record ? `Body record ${s.record}, id ${s.id}` : `Lake ${s.id}`}: ${why[s.reason] ?? s.reason}.`,
+    }))));
+  }
   if (wtr.tileMap) {
     // N x N tiles: 256 in version 1, the world's N in version 2 (track format version 6).
     const { canvas, ctx, image } = blankCanvas(wtr.tilesX, wtr.tilesZ);
@@ -84,7 +92,14 @@ export function renderMveg(container, bytes) {
   }
   ctx.putImageData(image, 0, 0);
 
-  const parts = [summary, table, heading(`Top-down map, ${worldFt} ft square (x right, z down): green is grass density, yellow dots are trees`), canvas];
+  // Section 6 of the 2.0.52.4 notes: CP4 keeps the first N and drops a tile of more than 1,024 clumps.
+  const vegNotes = [];
+  if (veg.species.length > 64) vegNotes.push({ level: "warning", text: `${veg.species.length} species; CP4 keeps the first 64.` });
+  if (trees.count > 32768) vegNotes.push({ level: "warning", text: `${trees.count.toLocaleString()} trees; CP4 keeps the first 32,768.` });
+  if (clumps.count > 2097152) vegNotes.push({ level: "warning", text: `${clumps.count.toLocaleString()} ground-cover clumps; CP4 keeps the first 2,097,152.` });
+  const crowded = clumps.tiles.filter((t) => t.count > 1024).length;
+  if (crowded) vegNotes.push({ level: "warning", text: `${crowded} tile${crowded === 1 ? "" : "s"} of more than 1,024 clumps; CP4 drops such a tile whole.` });
+  const parts = [summary, table, ...(vegNotes.length ? [notesList(vegNotes)] : []), heading(`Top-down map, ${worldFt} ft square (x right, z down): green is grass density, yellow dots are trees`), canvas];
   const infoKeys = Object.entries(veg.info);
   if (infoKeys.length) parts.push(heading("INFO"), textBlock(infoKeys.map(([k, v]) => `${k}=${v}`).join("\n")));
   if (veg.rule !== null) parts.push(heading("RULE"), textBlock(veg.rule));
@@ -227,7 +242,7 @@ export function renderHeightmap(container, bytes, layout) {
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function bodyColour(id) {
+export function bodyColour(id) {
   // Golden-angle hues keep neighbouring ids apart.
   const hue = (id * 137.508) % 360;
   return hslToRgb(hue / 360, 0.65, 0.55);
@@ -247,7 +262,7 @@ function hslToRgb(h, s, l) {
   return [channel(h + 1 / 3), channel(h), channel(h - 1 / 3)].map((v) => Math.round(v * 255));
 }
 
-function blankCanvas(width, height) {
+export function blankCanvas(width, height) {
   const canvas = document.createElement("canvas");
   canvas.className = "raw-canvas";
   canvas.width = width;
@@ -257,28 +272,28 @@ function blankCanvas(width, height) {
   return { canvas, ctx, image: ctx.createImageData(width, height) };
 }
 
-function info(text) {
+export function info(text) {
   const p = document.createElement("p");
   p.className = "preview-info";
   p.textContent = text;
   return p;
 }
 
-function heading(text) {
+export function heading(text) {
   const h = document.createElement("p");
   h.className = "report-heading";
   h.textContent = text;
   return h;
 }
 
-function textBlock(text) {
+export function textBlock(text) {
   const pre = document.createElement("pre");
   pre.className = "text-preview";
   pre.textContent = text;
   return pre;
 }
 
-function dataTable(columns, rows) {
+export function dataTable(columns, rows) {
   const scroll = document.createElement("div");
   scroll.className = "table-scroll";
   const table = document.createElement("table");
@@ -304,4 +319,25 @@ function dataTable(columns, rows) {
   table.append(head, body);
   scroll.appendChild(table);
   return scroll;
+}
+
+const NOTE_TAGS = { refused: "refused", warning: "warning", info: "note" };
+
+/** A list of { level, text } notes (model/cp4-track.js), worst first. */
+export function notesList(notes) {
+  const ul = document.createElement("ul");
+  ul.className = "cp4-notes";
+  const rank = { refused: 0, warning: 1, info: 2 };
+  for (const n of [...notes].sort((a, b) => (rank[a.level] ?? 3) - (rank[b.level] ?? 3))) {
+    const li = document.createElement("li");
+    li.className = `note-${n.level}`;
+    const tag = document.createElement("span");
+    tag.className = "note-tag";
+    tag.textContent = NOTE_TAGS[n.level] ?? n.level;
+    const text = document.createElement("span");
+    text.textContent = n.text;
+    li.append(tag, text);
+    ul.appendChild(li);
+  }
+  return ul;
 }

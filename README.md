@@ -16,6 +16,17 @@ JSPod creates, edits and saves POD1 and POD2 archives, and opens EPD and ZIP arc
 
 ---
 
+## What's new in 2.1.3
+
+- Community Patch 4 build 2.0.52.4's formats, read with OpenPhotex 1.7.6 (vendored, 3697de8). The rules come from the CP4 developer's notes of 2026-11-24 as OpenMTM2 restates them (he provided no source code).
+- `WORLD\<level>.CPX` race rules: mode, laps, time-out, wall penalty and re-arm, a table of the checkpoint boxes (slot, role, split, lane, ground line), the lead-in courses and the walls, and a map of the checkpoints, the lane courses (lane 2 in palette colour 253, magenta) and the walls. The rules are checked against the archive's `.SI2`/`.SI3` on that level: the box count, the slot rules, the fingerprints, the mode against the track type and the `raceRules` key.
+- `.TXV` read as the engine reads it: the effective value of each key (the last one wins), `raceRules`, `uiSmall`, `uiLarge` and `logo`, with notes for an oversized file, long lines, repeated keys, a negative `terrainHeightBase` and version 6 keys on a classic track ("this level is a version 6 level").
+- `.TRN` series presets and `.TRS` seasons (`MTM2 Series 1.0`): the rounds and the entrants with their points. A `.TRN` in `Tournaments\` is described as a CP4 preset; any other is a tournament definition file, and only one whose first line is `MTM2 Series 1.0` gets the series view.
+- `.GST` Time Attack ghosts: the header, the splits, the sample count and a plot of the recorded path.
+- Track checks above a `.SIT`, `.SI2` or `.SI3`: `.VEG`, `.WTR`, `.WFL` and `.CPX` count only beside the level's `.LVL`; a `.RA0` without its `.RA1` is refused and a missing or wrong-sized `.CL0` is a warning (OpenMTM2 loads the track; CP4 refuses it); a `.SI3`'s grid sidecars are checked for the world's size; lakes and falls outside the track's heights, `.WTR` bodies the game skips, and the section 6 limits (objects, checkpoints, ramps, top-crush cars, movers, lights, fog volumes, vegetation).
+- A `.SRF` warns when its model's `.BIN` is not in the same archive.
+- Model textures land where the game puts them: a .BIN UV is a 16.16 texel coordinate in a 256-texel square that the game repeats (OpenPhotex `BIN_UV_SCALE`, 2^24, not 0xFF0000), so a face stored whole squares away (Community Patch 4's cockpits, kf2416's converted trucks) is no longer slid off its art; the BIN viewer repeats textures instead of clamping them, and CPR `.CMD` cars use the same square.
+
 ## What's new in 2.1.2
 
 - Track format version 6 (https://openmtm2.github.io/proposals/track-format-v6): `.SI3` tracks previewed as text, and disabled for the game as `.SIZ` and back.
@@ -88,9 +99,14 @@ POD1 has exactly one directory layout: 40-byte entries of `char name[32]`, `int3
 | `.ACT` | 256-color palette grid |
 | `.TIF` | 4x4 Evolution 2 palette-indexed TIFF, drawn over a checkerboard when it carries an opacity sample |
 | `.PNG`, `.TGA`, `.BMP`, `.JPG`, `.JPEG`, `.GIF`, `.WEBP` | Image preview |
-| `.TXT`, `.INI`, `.TRK`, `.SIT`, `.SI2`, `.SI3`, `.SIX`, `.SIY`, `.SIZ`, `.TRX`, `.TXV`, `.LVL`, `.DEF`, `.VEG`, `.WAT`, `.CPT`, `.SRF`, and other text formats | Text preview |
+| `.TXT`, `.INI`, `.TRK`, `.SIX`, `.SIY`, `.SIZ`, `.TRX`, `.LVL`, `.DEF`, `.VEG`, `.WAT`, `.CPT`, `.SRF`, and other text formats | Text preview |
 | `.WTR`, `.VEG` with CP4 magic | Community Patch 4 lakes (`MWTR`) and vegetation (`MVEG`): tables plus a top-down tile map |
 | `.WFL` | Community Patch 4 beta 0.53 waterfalls (`MWFL`): header, a table of the falls (source lake or spring, height, crest width, speed, opacity, mist, volume, flags, sound and texture) and the crest lines on the wrapping world square (8,192 ft, or 16,384 ft for a track format version 6 `.WFL` version 2 on a 512-cell world) |
+| `.CPX` | Community Patch 4 2.0.52.4 race rules (`MCPX`): mode, laps, time-out, wall penalty and re-arm, the checkpoint boxes, courses and walls, the checks against the archive's tracks on that level, and a map of checkpoints, lanes and walls |
+| `.TXV` | The keys as CP4 2.0.52.4 reads them (the last of a repeated key wins), race rules and UI bitmaps, notes, and the text with its editor |
+| `.TRN`, `.TRS` with `MTM2 Series 1.0` | Community Patch 4 tournament presets and seasons: rounds, entrants and points, and the text |
+| `.GST` | Time Attack ghost (`MTM2GHOST 1`): header, splits, sample count and the recorded path |
+| `.SIT`, `.SI2`, `.SI3` | Text, with the Community Patch 4 2.0.52.4 track checks this archive allows above it |
 | `.WAV`, `.OGG`, `.MP3` | Audio player (`.OGG` and `.MP3` play where the browser has the decoder) |
 | `.MOD` | ProTracker music, rendered by OpenPhotex and played with seek and time |
 | `.OPA` | Opacity plane, as greyscale |
@@ -117,7 +133,7 @@ lakes and the tile map of which lake covers each terrain tile. Beta 0.53 adds `.
 (`MWFL`) waterfalls: up to 64 crest lines of 2 to 8 points, each fed by a lake from the
 `.WTR` or by a spring at its own height, with flow speed, opacity, mist, sound and texture.
 These three binary files are read with OpenPhotex (`parseWtr`, `parseMtm2Veg`, `parseWfl`).
-`.GST` Time Attack ghosts are shown as hex. On a `.PNG`, `_V` and `_G` name the tree and grass vegetation masks and
+Build 2.0.52.4 adds `.CPX` race rules (drag, Parallel Race or splits), `.TRN`/`.TRS` series files and `.GST` ghosts, all read with OpenPhotex (`readCpx`, `parseSeries`, `parseGhost`, `parseTxvAsEngine`). JSPod lists every `.SIT`, `.SI2` and `.SI3` as its own track, as the game does: `FOO.SIT` and `FOO.SI3` are two tracks. The track checks see this archive only: a level file that is not here may be in another mounted archive (a warning), except `.VEG`, `.WTR`, `.WFL` and `.CPX`, which the game takes only from the archive of the level's `.LVL`. On a `.PNG`, `_V` and `_G` name the tree and grass vegetation masks and
 `_H` the 16-bit grey height map. A `DATA\<track>.RAW` of 131,072 bytes (u16 256x256) or
 2,097,152 bytes (u16 1024x1024 at an 8 ft grid) is a CP4 heightmap in 1/128 ft; CART
 Precision Racing also ships 131,072-byte u16 RAWs in 1/16 ft, so that size offers both

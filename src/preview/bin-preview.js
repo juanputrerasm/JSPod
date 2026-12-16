@@ -1073,7 +1073,7 @@ function makeDataTexture(texData, smooth = false, { rawCutout = false, normal = 
   tex.generateMipmaps = false;
   tex.minFilter       = filter;
   tex.magFilter       = filter;
-  // UVs reach outside the first square (worker/bin-decoder.js UV_SCALE): the game wraps them.
+  // UVs reach outside the first square (OpenPhotex BIN_UV_SCALE): the game wraps them.
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.needsUpdate     = true;
   return tex;

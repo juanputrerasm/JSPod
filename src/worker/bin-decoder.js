@@ -13,15 +13,8 @@
   JSPod used 10922.667 for Terminal Velocity and Fury3 until now, which drew those models at 75%
   of their width; the preview's proportions were unaffected, since every axis scaled alike.
 */
-import { BIN_GEOMETRY_DIVISOR, MRGL, MRGLMAT, MRGLMAT2, parseBin } from "../vendor/openphotex/index.js";
+import { BIN_GEOMETRY_DIVISOR, BIN_UV_SCALE, MRGL, MRGLMAT, MRGLMAT2, parseBin } from "../vendor/openphotex/index.js";
 
-/*
-  A UV is a 16.16 texel coordinate in a 256-texel square, whatever the texture's real size (Traxx
-  shifts it down by 2 for a 64-pixel texture), so one texture is 2^24. A face may sit whole squares
-  away from the first (kf2416's Masters of Metal trucks, v up to tile 117) and the game wraps it
-  back, so the coordinate is kept as stored and the texture repeats.
-*/
-const UV_SCALE = 0x1000000;
 const TRANSPARENT_FACE_TYPES = new Set([0x11, 0x33]);
 const MRGLMAT_BLEND = MRGLMAT.BLEND;
 const MRGLMAT_ALPHATEST = MRGLMAT.ALPHATEST;
@@ -189,7 +182,7 @@ function triangulatePolygon(vertices, polygon, bucket, anchorX, anchorY, anchorZ
       bucket.normals.push(normal[0], normal[1], normal[2]);
       // BIN stores V=0 at image-top; flip to Three.js bottom-origin convention.
       // flipY=true on the DataTexture in bin-preview.js completes the pair (mirrors JSTruckViewer).
-      bucket.uvs.push((textureU[k] ?? 0) / UV_SCALE, 1 - (textureV[k] ?? 0) / UV_SCALE);
+      bucket.uvs.push((textureU[k] ?? 0) / BIN_UV_SCALE, 1 - (textureV[k] ?? 0) / BIN_UV_SCALE);
     }
   }
 }

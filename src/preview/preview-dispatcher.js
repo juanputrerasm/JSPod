@@ -11,7 +11,8 @@ import { render as renderMod }   from "./mod-preview.js";
 import { render as renderOpa }   from "./opa-preview.js";
 import { renderMwtr, renderMveg, renderMwfl, renderHeightmap } from "./cp4-world-preview.js";
 import { heightmapRawLayout } from "../model/cp4-world.js";
-import { isWtr, isMtm2Veg, isWfl } from "../vendor/openphotex/index.js";
+import { isWtr, isMtm2Veg, isWfl, isCpx } from "../vendor/openphotex/index.js";
+import { renderCpx, renderTxv, renderSeries, renderGhost, renderSituation, renderSrf, isSeries } from "./cp4-rules-preview.js";
 
 const TEXT_EXTENSIONS = new Set([
   "TXT","DEF","LVL","SIT","INI","LST","INF","CFG","TEX","TNL","TTX",
@@ -23,9 +24,12 @@ const TEXT_EXTENSIONS = new Set([
   "SI2","SI3","SIX","SIY","SIZ","TRX","TXV",
   // 4x4 Evolution world files, all line-oriented text like the rest of the family.
   "VEG","WAT",
-  // Community Patch 4: the 3D cockpit layout and the per-model surface material sidecar.
-  "CPT","SRF"
+  // Community Patch 4: the 3D cockpit layout and the per-model surface material sidecar, and
+  // 2.0.52.4's series files (.TRN is also MTM1's TOURNEY tournament) and Time Attack ghosts.
+  "CPT","SRF","TRS","GST"
 ]);
+
+const SITUATION_EXTENSIONS = new Set(["SIT", "SI2", "SI3"]);
 
 const AUDIO_MIME = { WAV: "audio/wav", OGG: "audio/ogg", MP3: "audio/mpeg" };
 
@@ -105,6 +109,42 @@ export async function dispatch(container, bytes, context) {
       renderMwfl(container, bytes);
       return;
     }
+    // Community Patch 4 2.0.52.4: race rules, the version record as the engine reads it, series
+    // files, ghosts, and the track checks above a situation's text.
+    if (ext === "CPX" && isCpx(bytes)) {
+      await renderCpx(container, bytes, context);
+      return;
+    }
+    if (ext === "TXV") {
+      await renderTxv(container, bytes, context);
+      return;
+    }
+    if ((ext === "TRN" || ext === "TRS") && isSeries(bytes)) {
+      try {
+        renderSeries(container, bytes, context);
+      } catch (err) {
+        renderText(container, bytes, context);
+        container.prepend(previewError(`Series: ${err.message}`));
+      }
+      return;
+    }
+    if (ext === "GST") {
+      try {
+        renderGhost(container, bytes);
+      } catch (err) {
+        renderText(container, bytes, context);
+        container.prepend(previewError(err.message));
+      }
+      return;
+    }
+    if (SITUATION_EXTENSIONS.has(ext)) {
+      await renderSituation(container, bytes, context);
+      return;
+    }
+    if (ext === "SRF") {
+      renderSrf(container, bytes, context);
+      return;
+    }
     if (TEXT_EXTENSIONS.has(ext)) {
       renderText(container, bytes, context);
       return;
@@ -123,6 +163,13 @@ export async function dispatch(container, bytes, context) {
 
   // Fallback: hex dump
   renderHex(container, bytes);
+}
+
+function previewError(text) {
+  const p = document.createElement("p");
+  p.className = "preview-error";
+  p.textContent = text;
+  return p;
 }
 
 /**

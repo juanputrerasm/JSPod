@@ -1073,7 +1073,8 @@ function makeDataTexture(texData, smooth = false, { rawCutout = false, normal = 
   tex.generateMipmaps = false;
   tex.minFilter       = filter;
   tex.magFilter       = filter;
-  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  // UVs reach outside the first square (worker/bin-decoder.js UV_SCALE): the game wraps them.
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.needsUpdate     = true;
   return tex;
 }
@@ -1152,26 +1153,28 @@ function swapYZ(arr) {
   return out;
 }
 
+/*
+  The display UVs: u as stored and v flipped (worker/bin-decoder.js), both unbounded because the
+  texture repeats. Each corner is moved to the centre of the texel it falls in, counted in the
+  image's own rows (v flipped back), so a corner on a texel's edge never picks up the texel across
+  the wrap.
+*/
 function buildDisplayUvs(sourceUvs, texture) {
   const out = new Float32Array(sourceUvs.length);
   const w   = texture?.image?.width;
   const h   = texture?.image?.height;
-  if (!w || !h) {
-    for (let i = 0; i < sourceUvs.length; i++) out[i] = clamp01(sourceUvs[i]);
-    return out;
-  }
   for (let i = 0; i < sourceUvs.length; i += 2) {
-    out[i]     = snapUvToTexel(sourceUvs[i],     w);
-    out[i + 1] = snapUvToTexel(sourceUvs[i + 1], h);
+    const u = Number.isFinite(sourceUvs[i]) ? sourceUvs[i] : 0;
+    const v = Number.isFinite(sourceUvs[i + 1]) ? sourceUvs[i + 1] : 0;
+    out[i]     = w && h ? snapUvToTexel(u, w) : u;
+    out[i + 1] = w && h ? 1 - snapUvToTexel(1 - v, h) : v;
   }
   return out;
 }
 
 function snapUvToTexel(value, size) {
-  const c = clamp01(value);
-  if (!Number.isFinite(size) || size <= 1) return c;
-  const idx = Math.floor(c * (size - 1));
-  return Math.min(1 - 0.5 / size, Math.max(0.5 / size, (idx + 0.5) / size));
+  if (!Number.isFinite(size) || size <= 1) return value;
+  return (Math.floor(value * size) + 0.5) / size;
 }
 
 function clamp01(v) {

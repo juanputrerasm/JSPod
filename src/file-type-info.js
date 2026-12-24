@@ -82,6 +82,8 @@ const FILE_TYPES = {
   LVL:  { description: "Level definition file",                       icon: "🗺" },
   TRK:  { description: "Truck definition file",             icon: "🛻" },
   TRX:  { description: "Truck definition file, disabled",   icon: "🛻" },
+  TR2:  { description: "Destructible truck definition file (MTM2.2)", icon: "🛻" },
+  TRY:  { description: "Destructible truck definition file (MTM2.2), disabled", icon: "🛻" },
   CAR:  { description: "CPR Vehicle definition file",             icon: "🛻" },
   TRN:  { description: "Tournament definition file", icon: "🏆" },
   TXX:  { description: "Traxx track file",    icon: "📄" },

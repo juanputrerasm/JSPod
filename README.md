@@ -16,6 +16,10 @@ JSPod creates, edits and saves POD1 and POD2 archives, and opens EPD and ZIP arc
 
 ---
 
+## What's new in 2.1.4
+
+- `.TR2` destructible trucks (MTM2.2, https://openmtm2.github.io/proposals/destructible-trucks-tr2): described, previewed and edited as text like a `.TRK`, and disabled for the game as `.TRY` and back. A `.TR2` and a `.TRK` of the same name are one truck to a game that reads `.TR2`, which lists only the `.TR2`: disable both to hide it everywhere.
+
 ## What's new in 2.1.3
 
 - Community Patch 4 build 2.0.52.4's formats, read with OpenPhotex 1.7.6 (vendored, 3697de8). The rules come from the CP4 developer's notes of 2026-11-24 as OpenMTM2 restates them (he provided no source code).
@@ -99,7 +103,7 @@ POD1 has exactly one directory layout: 40-byte entries of `char name[32]`, `int3
 | `.ACT` | 256-color palette grid |
 | `.TIF` | 4x4 Evolution 2 palette-indexed TIFF, drawn over a checkerboard when it carries an opacity sample |
 | `.PNG`, `.TGA`, `.BMP`, `.JPG`, `.JPEG`, `.GIF`, `.WEBP` | Image preview |
-| `.TXT`, `.INI`, `.TRK`, `.SIX`, `.SIY`, `.SIZ`, `.TRX`, `.LVL`, `.DEF`, `.VEG`, `.WAT`, `.CPT`, `.SRF`, and other text formats | Text preview |
+| `.TXT`, `.INI`, `.TRK`, `.TR2`, `.SIX`, `.SIY`, `.SIZ`, `.TRX`, `.TRY`, `.LVL`, `.DEF`, `.VEG`, `.WAT`, `.CPT`, `.SRF`, and other text formats | Text preview |
 | `.WTR`, `.VEG` with CP4 magic | Community Patch 4 lakes (`MWTR`) and vegetation (`MVEG`): tables plus a top-down tile map |
 | `.WFL` | Community Patch 4 beta 0.53 waterfalls (`MWFL`): header, a table of the falls (source lake or spring, height, crest width, speed, opacity, mist, volume, flags, sound and texture) and the crest lines on the wrapping world square (8,192 ft, or 16,384 ft for a track format version 6 `.WFL` version 2 on a 512-cell world) |
 | `.CPX` | Community Patch 4 2.0.52.4 race rules (`MCPX`): mode, laps, time-out, wall penalty and re-arm, the checkpoint boxes, courses and walls, the checks against the archive's tracks on that level, and a map of checkpoints, lanes and walls |
@@ -120,8 +124,8 @@ previewed alongside the originals: `.SI2` is a track only newer engines see, `.S
 is a track in track format version 6 (taller tracks and larger worlds,
 https://openmtm2.github.io/proposals/track-format-v6), the same text as a `.SI2`, `.TXV`
 is the plain-text record asserting what the pod around it contains, and `.SIX`,
-`.SIY`, `.SIZ` and `.TRX` are `.SIT`, `.SI2`, `.SI3` and `.TRK` renamed to something the
-game passes over. Art files name the map they are: a `_N`, `_AO`, `_DTL` or `_MASK` suffix on a
+`.SIY`, `.SIZ`, `.TRX` and `.TRY` are `.SIT`, `.SI2`, `.SI3`, `.TRK` and `.TR2` renamed to something the
+game passes over. A `.TR2` is an MTM2.2 destructible truck, the same kind of text as a `.TRK`. Art files name the map they are: a `_N`, `_AO`, `_DTL` or `_MASK` suffix on a
 `.RAW`, `.PNG` or `.TGA` stem is reported as a normal map, ambient occlusion,
 terrain detail normal or terrain detail mask.
 
@@ -194,7 +198,7 @@ All edits are made to a working copy; nothing reaches your file until you save.
 | Replace with File | Swaps an entry's data, keeping its name and palette record. |
 | Rename, Move To Folder | A folder carries everything inside it. Dragging rows onto a folder moves them. |
 | Remove | Removes the selection; a folder removes everything inside it. |
-| Disable / Enable in Game | Renames `.TRK`/`.SIT`/`.SI2`/`.SI3` to `.TRX`/`.SIX`/`.SIY`/`.SIZ` and back, so the game passes over a track or truck without it being deleted. |
+| Disable / Enable in Game | Renames `.TRK`/`.TR2`/`.SIT`/`.SI2`/`.SI3` to `.TRX`/`.TRY`/`.SIX`/`.SIY`/`.SIZ` and back, so the game passes over a track or truck without it being deleted. |
 | Comment | The archive comment, at most 79 bytes. |
 | Save as | POD1 or POD2 for the next save. POD1 names hold 31 bytes; POD2 names hold 255. |
 | Undo, Redo | Every edit above, up to 200 steps, until the next save. |

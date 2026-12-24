@@ -22,6 +22,8 @@ const TEXT_EXTENSIONS = new Set([
   // disabled forms of tracks and trucks. Disabling only renames the file, so the payload is the
   // same text it was before.
   "SI2","SI3","SIX","SIY","SIZ","TRX","TXV",
+  // MTM2.2 destructible trucks: a .TRK with parts, sounds and flags, and its disabled form.
+  "TR2","TRY",
   // 4x4 Evolution world files, all line-oriented text like the rest of the family.
   "VEG","WAT",
   // Community Patch 4: the 3D cockpit layout and the per-model surface material sidecar, and
